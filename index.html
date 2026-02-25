@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Scan Absensi</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    body { font-family: Arial; text-align:center; padding:20px; }
+    #reader { width:300px; margin:auto; }
+  </style>
+</head>
+<body>
+
+<h2>Scan QR Siswa</h2>
+<div id="reader"></div>
+
+<script>
+const GAS_URL = "https://script.google.com/macros/s/AKfycbwMDSGwqqonyja3VhdrMuELoIsxLekPb0c5cUXFaYW8NT3USbv0OCgT4HfsPZqpjn9wFQ/exec";
+
+let html5QrCode = new Html5Qrcode("reader");
+
+function onScanSuccess(decodedText) {
+
+  fetch(GAS_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "scanAbsensi",
+      nisn: decodedText,
+      scannerRole: "guru",
+      scannerKelas: "7A"
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    alert(data.message);
+  })
+  .catch(err => {
+    alert("Gagal koneksi server");
+    console.error(err);
+  });
+}
+
+html5QrCode.start(
+  { facingMode: "environment" },
+  { fps: 10, qrbox: 250 },
+  onScanSuccess
+);
+</script>
+
+</body>
+</html>
